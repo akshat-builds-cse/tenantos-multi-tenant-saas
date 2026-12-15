@@ -10,13 +10,10 @@ import {
   updateProject,
   deleteProject,
 } from "./service.js";
+import { recordAudit } from "../audit/service.js";
 
 function sendSuccess(res, data, status = 200, message = "OK") {
-  return res.status(status).json({
-    success: true,
-    data,
-    message,
-  });
+  return res.status(status).json({ success: true, data, message });
 }
 
 function sendError(res, err) {
@@ -26,21 +23,18 @@ function sendError(res, err) {
       error: { code: err.code, message: err.message },
     });
   }
-
   if (err?.name === "CastError" || err?.name === "ValidationError") {
     return res.status(400).json({
       success: false,
       error: { code: "VALIDATION_ERROR", message: err.message },
     });
   }
-
   if (err?.code === 11000) {
     return res.status(409).json({
       success: false,
       error: { code: "CONFLICT", message: "Duplicate project record" },
     });
   }
-
   return res.status(500).json({
     success: false,
     error: {
@@ -94,10 +88,7 @@ export function createProjectController(deps = {}) {
       if (!parsed.success) {
         return res.status(400).json({
           success: false,
-          error: {
-            code: "VALIDATION_ERROR",
-            message: formatZodError(parsed.error),
-          },
+          error: { code: "VALIDATION_ERROR", message: formatZodError(parsed.error) },
         });
       }
 
@@ -108,6 +99,14 @@ export function createProjectController(deps = {}) {
           userId: req.user?.id || req.user?._id || null,
           tenantUsers: req.tenantUsers,
           validateAssignees,
+        });
+        await recordAudit({
+          tenantDb: req.tenantDb,
+          action: "project.created",
+          req,
+          targetId: project.id,
+          targetName: project.name,
+          metadata: { status: project.status, priority: project.priority },
         });
         return sendSuccess(res, project, 201, "Project created");
       } catch (err) {
@@ -121,10 +120,7 @@ export function createProjectController(deps = {}) {
       if (!paramsParsed.success) {
         return res.status(400).json({
           success: false,
-          error: {
-            code: "VALIDATION_ERROR",
-            message: formatZodError(paramsParsed.error),
-          },
+          error: { code: "VALIDATION_ERROR", message: formatZodError(paramsParsed.error) },
         });
       }
 
@@ -132,10 +128,7 @@ export function createProjectController(deps = {}) {
       if (!bodyParsed.success) {
         return res.status(400).json({
           success: false,
-          error: {
-            code: "VALIDATION_ERROR",
-            message: formatZodError(bodyParsed.error),
-          },
+          error: { code: "VALIDATION_ERROR", message: formatZodError(bodyParsed.error) },
         });
       }
 
@@ -146,6 +139,14 @@ export function createProjectController(deps = {}) {
           payload: bodyParsed.data,
           tenantUsers: req.tenantUsers,
           validateAssignees,
+        });
+        await recordAudit({
+          tenantDb: req.tenantDb,
+          action: "project.updated",
+          req,
+          targetId: project.id,
+          targetName: project.name,
+          metadata: bodyParsed.data,
         });
         return sendSuccess(res, project, 200, "Project updated");
       } catch (err) {
@@ -159,10 +160,7 @@ export function createProjectController(deps = {}) {
       if (!paramsParsed.success) {
         return res.status(400).json({
           success: false,
-          error: {
-            code: "VALIDATION_ERROR",
-            message: formatZodError(paramsParsed.error),
-          },
+          error: { code: "VALIDATION_ERROR", message: formatZodError(paramsParsed.error) },
         });
       }
 
@@ -170,6 +168,13 @@ export function createProjectController(deps = {}) {
         const result = await deleteProject({
           tenantDb: req.tenantDb,
           projectId: paramsParsed.data.id,
+        });
+        await recordAudit({
+          tenantDb: req.tenantDb,
+          action: "project.deleted",
+          req,
+          targetId: result.id,
+          targetName: result.id,
         });
         return sendSuccess(res, result, 200, "Project deleted");
       } catch (err) {

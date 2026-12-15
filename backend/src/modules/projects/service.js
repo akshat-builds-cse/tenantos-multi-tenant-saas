@@ -33,7 +33,6 @@ export async function validateAssigneesInTenant({
     return uniqueIds;
   }
 
-  // Team integration mode: validate against tenant-scoped User model when M2 is mounted
   if (tenantDb?.models?.User) {
     const found = await tenantDb.models.User.find({
       _id: { $in: uniqueIds },
@@ -51,7 +50,6 @@ export async function validateAssigneesInTenant({
     return uniqueIds;
   }
 
-  // Standalone/test fallback when explicit tenantUsers list is provided
   if (Array.isArray(tenantUsers)) {
     const allowed = new Set(tenantUsers.map((u) => String(u._id || u.id || u)));
     const allMatch = uniqueIds.every((id) => allowed.has(id));
@@ -71,9 +69,8 @@ export async function listProjects({ tenantDb, query = {} }) {
   const Project = getProjectModel(tenantDb);
   const filter = {};
 
-  if (query.status) {
-    filter.status = query.status;
-  }
+  if (query.status) filter.status = query.status;
+  if (query.priority) filter.priority = query.priority;
   if (query.search && String(query.search).trim()) {
     filter.name = { $regex: String(query.search).trim(), $options: "i" };
   }
@@ -101,6 +98,9 @@ export async function createProject({
     name: payload.name,
     description: payload.description ?? "",
     status: payload.status ?? "planned",
+    priority: payload.priority ?? "medium",
+    dueDate: payload.dueDate ?? null,
+    tags: payload.tags ?? [],
     assignedTo,
     createdBy: userId || payload.createdBy || null,
   });
