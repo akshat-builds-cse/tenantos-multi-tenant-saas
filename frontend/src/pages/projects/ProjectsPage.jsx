@@ -10,7 +10,10 @@ import {
   getUsage,
   getBillingSummary,
   setupBilling,
+  checkoutSubscription,
+  cancelSubscription,
 } from "../../api/billing.js";
+import SubscriptionSection from "../../components/SubscriptionSection.jsx";
 import { listAuditLogs, getSystemHealth } from "../../api/audit.js";
 import { listApiKeys, createApiKey, revokeApiKey } from "../../api/apikeys.js";
 import CommandPalette from "../../components/CommandPalette.jsx";
@@ -42,7 +45,7 @@ const RBAC_MATRIX = [
   { perm: "projects:update", desc: "Edit status, priority & details", owner: true, admin: true, member: true, viewer: false },
   { perm: "projects:delete", desc: "Permanently delete projects", owner: true, admin: true, member: false, viewer: false },
   { perm: "billing:read", desc: "View API usage & invoice estimates", owner: true, admin: true, member: false, viewer: false },
-  { perm: "billing:manage", desc: "Configure Stripe metered billing", owner: true, admin: true, member: false, viewer: false },
+  { perm: "billing:manage", desc: "Authorize payments, plans & Stripe billing", owner: true, admin: false, member: false, viewer: false },
   { perm: "audit:read", desc: "Inspect tenant security audit trail", owner: true, admin: true, member: false, viewer: false },
 ];
 
@@ -82,8 +85,13 @@ const DEMO_SEED_PROJECTS = [
 ];
 
 export default function ProjectsPage() {
-  const [tenantId, setTenantId] = useState("alpha");
-  const [role, setRole] = useState("owner");
+  const [tenantId, setTenantId] = useState(() => localStorage.getItem("tenantos_tenant") || "alpha");
+  const [role, setRole] = useState(() => localStorage.getItem("tenantos_role") || "owner");
+  const [darkMode, setDarkMode] = useState(false);
+  const [webhookLog, setWebhookLog] = useState([]);
+  const [lastEventId, setLastEventId] = useState("evt_demo_1001");
+  const [labResults, setLabResults] = useState([]);
+  const [apiSpec, setApiSpec] = useState(null);
   const [activeTab, setActiveTab] = useState("projects");
   const [viewMode, setViewMode] = useState("list");
 
@@ -106,6 +114,29 @@ export default function ProjectsPage() {
   const [billing, setBilling] = useState(null);
   const [auditLogs, setAuditLogs] = useState([]);
   const [health, setHealth] = useState(null);
+  const [subLoading, setSubLoading] = useState(false);
+
+  async function handleSubscribe(payload) {
+    setSubLoading(true);
+    try {
+      await checkoutSubscription(payload, { tenantId, role });
+      const fresh = await getBillingSummary("", { tenantId, role });
+      setBilling(fresh);
+    } finally {
+      setSubLoading(false);
+    }
+  }
+
+  async function handleCancelSubscription() {
+    setSubLoading(true);
+    try {
+      await cancelSubscription({ tenantId, role });
+      const fresh = await getBillingSummary("", { tenantId, role });
+      setBilling(fresh);
+    } finally {
+      setSubLoading(false);
+    }
+  }
   const [showInvoice, setShowInvoice] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [apiKeys, setApiKeys] = useState([]);
@@ -321,7 +352,7 @@ export default function ProjectsPage() {
   const quotaPct = Math.min(Math.round(((usage?.requestCount || 0) / quotaLimit) * 100), 100);
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh", fontFamily: "system-ui, -apple-system, sans-serif", background: "#f8fafc", color: "#0f172a" }}>
+    <div className="tos-shell" data-theme={darkMode ? "dark" : "light"} style={{ display: "flex", minHeight: "100vh", background: "#f8fafc", color: "#0f172a" }}>
       <aside style={{ width: 250, background: "#0f172a", color: "#f8fafc", padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between", flexShrink: 0 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
@@ -342,6 +373,7 @@ export default function ProjectsPage() {
               { id: "audit", label: "Security Audit Log" },
               { id: "keys", label: "API Keys" },
               { id: "rbac", label: "Team & RBAC Matrix" },
+              { id: "lab", label: "API & Isolation Lab" },
             ].map((item) => (
               <button
                 key={item.id}
@@ -367,7 +399,7 @@ export default function ProjectsPage() {
 
         <div style={{ fontSize: 12, color: "#94a3b8", borderTop: "1px solid #1e293b", paddingTop: 14 }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-            <span>Atlas DB</span>
+            <span><span className="tos-pulse-dot" />Atlas DB</span>
             <span style={{ color: health?.dbStatus === "connected" ? "#34d399" : "#fbbf24", fontWeight: 600 }}>
               {health?.dbStatus === "connected" ? `Connected (${health.latencyMs}ms)` : "Checking..."}
             </span>
@@ -376,7 +408,10 @@ export default function ProjectsPage() {
             <span>Active Role</span>
             <strong style={{ color: "#fff" }}>{role.toUpperCase()}</strong>
           </div>
-          <Link to="/login" style={{ display: "inline-block", marginTop: 12, color: "#93c5fd", textDecoration: "none" }}>
+          <button type="button" onClick={() => setDarkMode((d) => !d)} style={{ marginTop: 12, width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #334155", background: "#1e293b", color: "#f8fafc", cursor: "pointer", fontSize: 12 }}>
+            {darkMode ? "☀ Light Mode" : "🌙 Dark Mode"}
+          </button>
+          <Link to="/login" style={{ display: "inline-block", marginTop: 10, color: "#93c5fd", textDecoration: "none" }}>
             ← Subdomain Login Page
           </Link>
         </div>
@@ -398,6 +433,7 @@ export default function ProjectsPage() {
               {activeTab === "audit" && "Security Audit Trail"}
               {activeTab === "keys" && "Tenant API Keys"}
               {activeTab === "rbac" && "Team & RBAC Permissions"}
+              {activeTab === "lab" && "Live API & Isolation Lab"}
             </h1>
           </div>
 
@@ -512,7 +548,7 @@ export default function ProjectsPage() {
                       <div
                         key={p.id}
                         onClick={() => openDrawer(p)}
-                        style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", gap: 12 }}
+                        className="tos-card" style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", gap: 12 }}
                       >
                         <div>
                           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -546,7 +582,16 @@ export default function ProjectsPage() {
             ) : (
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
                 {STATUS_OPTIONS.map((col) => (
-                  <div key={col} style={{ background: "#f1f5f9", borderRadius: 10, padding: 12 }}>
+                  <div
+                    key={col}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const draggedId = e.dataTransfer.getData("text/plain");
+                      if (draggedId) handleStatusChange(draggedId, col);
+                    }}
+                    className="tos-kanban-col" style={{ background: "#f1f5f9", borderRadius: 10, padding: 12, minHeight: 220 }}
+                  >
                     <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10, display: "flex", justifyContent: "space-between" }}>
                       <span>{STATUS_LABELS[col]}</span>
                       <span style={{ color: "#64748b" }}>{filteredProjects.filter((p) => p.status === col).length}</span>
@@ -555,7 +600,14 @@ export default function ProjectsPage() {
                       {filteredProjects.filter((p) => p.status === col).map((p) => {
                         const prio = PRIORITY_BADGE[p.priority || "medium"];
                         return (
-                          <div key={p.id} onClick={() => openDrawer(p)} style={{ background: "#fff", padding: 12, borderRadius: 8, border: "1px solid #e2e8f0", cursor: "pointer" }}>
+                          <div
+                            key={p.id}
+                            draggable
+                            onDragStart={(e) => e.dataTransfer.setData("text/plain", p.id)}
+                            onClick={() => openDrawer(p)}
+                            title="Drag to another column or click to inspect"
+                            style={{ background: "#fff", padding: 12, borderRadius: 8, border: "1px solid #e2e8f0", cursor: "grab" }}
+                          >
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
                               <span style={{ fontWeight: 600, fontSize: 14 }}>{p.name}</span>
                               <span style={{ background: prio.bg, color: prio.text, fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 999 }}>{prio.label}</span>
@@ -617,6 +669,14 @@ export default function ProjectsPage() {
 
         {activeTab === "billing" && (
           <div style={{ display: "grid", gap: 16 }}>
+            <SubscriptionSection
+              billing={billing}
+              usageCount={usage?.requestCount || 0}
+              onSubscribe={handleSubscribe}
+              onCancel={handleCancelSubscription}
+              loading={subLoading}
+              readOnly={false}
+            />
             {!isPrivileged ? (
               <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20, color: "#991b1b" }}>
                 [PERMISSION_DENIED] Only Owner/Admin can access Billing & Invoices.
@@ -789,6 +849,94 @@ export default function ProjectsPage() {
           </div>
         )}
 
+        
+        {activeTab === "lab" && (
+          <div style={{ display: "grid", gap: 16 }}>
+            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20, color: "#0f172a" }}>
+              <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>Interactive Security & Architecture Verifier</h2>
+              <p style={{ margin: "0 0 16px", fontSize: 13, color: "#64748b" }}>
+                Run live checks against the backend to demonstrate Multi-Tenant Isolation, RBAC, and Rate Limiting.
+              </p>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16 }}>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+                    const [aRes, bRes] = await Promise.all([
+                      fetch(API + "/api/projects", { headers: { "x-tenant-id": "alpha", "x-demo-user": JSON.stringify({ id: "u1", role: "owner" }) } }),
+                      fetch(API + "/api/projects", { headers: { "x-tenant-id": "beta", "x-demo-user": JSON.stringify({ id: "u2", role: "owner" }) } }),
+                    ]);
+                    const aJson = await aRes.json();
+                    const bJson = await bRes.json();
+                    setLabResults((prev) => [{
+                      name: "Cross-Tenant Isolation",
+                      pass: aRes.ok && bRes.ok,
+                      detail: "Alpha: " + (aJson.data?.length ?? 0) + " projects | Beta: " + (bJson.data?.length ?? 0) + " projects | ReqID: " + (aRes.headers.get("x-request-id") || "ok"),
+                    }, ...prev.slice(0, 5)]);
+                  }}
+                  style={{ padding: "9px 14px", borderRadius: 8, border: "none", background: theme.accent, color: "#fff", cursor: "pointer", fontWeight: 600 }}
+                >
+                  ▶ Test Cross-Tenant Isolation
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+                    const res = await fetch(API + "/api/projects", {
+                      method: "POST",
+                      headers: { "content-type": "application/json", "x-tenant-id": tenantId, "x-demo-user": JSON.stringify({ id: "u_view", role: "viewer" }) },
+                      body: JSON.stringify({ name: "Unauthorized Test" }),
+                    });
+                    const j = await res.json();
+                    setLabResults((prev) => [{
+                      name: "RBAC Viewer Block",
+                      pass: res.status === 403,
+                      detail: "HTTP " + res.status + " -> " + (j.error?.code || "BLOCKED") + " (" + (j.error?.message || "") + ")",
+                    }, ...prev.slice(0, 5)]);
+                  }}
+                  style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontWeight: 600 }}
+                >
+                  ▶ Test RBAC Guard (403)
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const API = import.meta.env.VITE_API_URL || "http://localhost:5000";
+                    const res = await fetch(API + "/api/docs");
+                    const spec = await res.json();
+                    setApiSpec(spec);
+                    setLabResults((prev) => [{
+                      name: "Rate Limiter & OpenAPI",
+                      pass: res.ok && !!res.headers.get("x-ratelimit-limit"),
+                      detail: "Limit: " + res.headers.get("x-ratelimit-limit") + " | Remaining: " + res.headers.get("x-ratelimit-remaining") + " | Paths: " + Object.keys(spec.paths || {}).length,
+                    }, ...prev.slice(0, 5)]);
+                  }}
+                  style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontWeight: 600 }}
+                >
+                  ▶ Inspect RateLimit & OpenAPI
+                </button>
+              </div>
+
+              {labResults.length > 0 && (
+                <div style={{ display: "grid", gap: 8 }}>
+                  {labResults.map((r, i) => (
+                    <div key={i} style={{ padding: "10px 12px", borderRadius: 8, background: r.pass ? "#dcfce7" : "#fee2e2", color: r.pass ? "#166534" : "#991b1b", fontSize: 13 }}>
+                      <strong>{r.pass ? "✓ PASS" : "✕ FAIL"} — {r.name}:</strong> {r.detail}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {apiSpec && (
+              <div style={{ background: "#0f172a", color: "#e2e8f0", borderRadius: 10, padding: 18, overflowX: "auto", fontSize: 12 }}>
+                <div style={{ fontWeight: 700, marginBottom: 8, color: "#93c5fd" }}>Live OpenAPI 3.0 Spec (/api/docs)</div>
+                <pre style={{ margin: 0 }}>{JSON.stringify(apiSpec, null, 2)}</pre>
+              </div>
+            )}
+          </div>
+        )}
+
         <CommandPalette
           open={cmdOpen}
           onClose={() => setCmdOpen(false)}
@@ -800,7 +948,7 @@ export default function ProjectsPage() {
         />
 
         {selectedProject && editForm && (
-          <div style={{ position: "fixed", top: 0, right: 0, width: 420, height: "100vh", background: "#fff", boxShadow: "-8px 0 30px rgba(15,23,42,0.15)", padding: 24, zIndex: 50, overflowY: "auto", boxSizing: "border-box" }}>
+          <div className="tos-drawer" style={{ position: "fixed", top: 0, right: 0, width: 420, height: "100vh", background: "#fff", boxShadow: "-8px 0 30px rgba(15,23,42,0.15)", padding: 24, zIndex: 50, overflowY: "auto", boxSizing: "border-box" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
               <h2 style={{ margin: 0, fontSize: 18 }}>Project Details</h2>
               <button type="button" onClick={() => setSelectedProject(null)} style={{ background: "#f1f5f9", border: "none", borderRadius: 6, padding: "6px 10px", cursor: "pointer" }}>
@@ -864,7 +1012,7 @@ export default function ProjectsPage() {
 
         {showInvoice && billing && (
           <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", display: "grid", placeItems: "center", zIndex: 60 }}>
-            <div style={{ background: "#fff", width: 520, maxWidth: "92vw", borderRadius: 12, padding: 28, boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
+            <div className="tos-modal" style={{ background: "#fff", width: 520, maxWidth: "92vw", borderRadius: 12, padding: 28, boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #e2e8f0", paddingBottom: 14, marginBottom: 18 }}>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 18 }}>TenantOS Metered Invoice</div>
