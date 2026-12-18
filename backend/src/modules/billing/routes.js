@@ -3,7 +3,7 @@ import { createBillingController } from "./controller.js";
 
 const ROLE_PERMISSIONS = {
   owner: ["billing:read", "billing:manage"],
-  admin: ["billing:read", "billing:manage"],
+  admin: ["billing:read"],
   member: [],
   viewer: [],
 };
@@ -65,18 +65,11 @@ export function createBillingRouter(deps = {}) {
     adapterOverride: deps.adapterOverride,
   });
 
-  router.get(
-    "/",
-    authenticate,
-    requirePermission("billing:read"),
-    controller.getBilling
-  );
-  router.post(
-    "/setup",
-    authenticate,
-    requirePermission("billing:manage"),
-    controller.setup
-  );
+  router.get("/plans", controller.getPlans);
+  router.get("/", authenticate, requirePermission("billing:read"), controller.getBilling);
+  router.post("/setup", authenticate, requirePermission("billing:manage"), controller.setup);
+  router.post("/checkout", authenticate, controller.checkout);
+  router.post("/cancel", authenticate, requirePermission("billing:manage"), controller.cancel);
 
   return router;
 }

@@ -11,13 +11,19 @@ import { trackUsage } from "./src/modules/usage/middleware.js";
 import { createUsageRouter } from "./src/modules/usage/routes.js";
 import { createBillingRouter } from "./src/modules/billing/routes.js";
 import { createBillingController } from "./src/modules/billing/controller.js";
+import { enforceSubscription } from "./src/middleware/subscription.js";
+import { listActivePlans } from "./src/modules/billing/plans.js";
 import { createAuditRouter } from "./src/modules/audit/routes.js";
 import { createApiKeyRouter } from "./src/modules/apikeys/routes.js";
+import { authenticateRequest } from "./src/modules/apikeys/authMiddleware.js";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const openapiSpec = require("./src/docs/openapi.json");
 
 dotenv.config();
 
 const app = express();
-app.use(cors());
+app.use(cors({ exposedHeaders: ["X-RateLimit-Limit", "X-RateLimit-Remaining", "X-RateLimit-Reset", "X-Request-Id", "X-Subscription-Warning"] }));
 
 app.use((req, res, next) => {
   req.requestId = req.headers["x-request-id"] || crypto.randomUUID();
@@ -61,6 +67,8 @@ app.post(
 app.use(express.json());
 app.use("/api", createTenantRateLimiter({ max: 120, windowMs: 60_000 }));
 
+app.get("/api/docs", (_req, res) => res.json(openapiSpec));
+
 app.get("/api/health", async (req, res) => {
   let dbStatus = "connected";
   const t0 = Date.now();
@@ -95,7 +103,9 @@ app.get("/api/tenant/config", tenantResolver, (req, res) => {
   res.json({ name, subdomain, branding, plan });
 });
 
-app.use("/api/projects", attachTenantDb, createProjectRouter({ trackUsage }));
+app.get("/api/public/plans", (_req, res) => res.json({ success: true, data: { plans: listActivePlans() }, message: "OK" }));
+app.use("/api/platform/billing", attachTenantDb, createBillingRouter());
+app.use("/api/projects", attachTenantDb, enforceSubscription, createProjectRouter({ authenticate: authenticateRequest, trackUsage }));
 app.use("/api/usage", attachTenantDb, createUsageRouter());
 app.use("/api/billing", attachTenantDb, createBillingRouter());
 app.use("/api/audit", attachTenantDb, createAuditRouter());

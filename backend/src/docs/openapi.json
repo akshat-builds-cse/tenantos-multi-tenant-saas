@@ -1,0 +1,28 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TenantOS Multi-Tenant B2B SaaS API",
+    "version": "1.0.0",
+    "description": "Database-per-tenant isolated SaaS API covering Projects CRUD, 2xx Usage Metering, Dual-Mode Stripe Billing, Audit Trail, and Tenant API Keys."
+  },
+  "paths": {
+    "/api/health": { "get": { "summary": "System health & Atlas DB latency" } },
+    "/api/projects": {
+      "get": { "summary": "List tenant projects (projects:read)" },
+      "post": { "summary": "Create tenant project with same-tenant assignee check (projects:create)" }
+    },
+    "/api/projects/{id}": {
+      "patch": { "summary": "Update project status, priority, dueDate, tags (projects:update)" },
+      "delete": { "summary": "Delete tenant project (projects:delete)" }
+    },
+    "/api/usage": { "get": { "summary": "Get monthly & daily 2xx API usage (billing:read)" } },
+    "/api/billing": { "get": { "summary": "Get metered billing estimate (billing:read)" } },
+    "/api/billing/setup": { "post": { "summary": "Activate Dual-Mode Stripe/Mock billing (billing:manage)" } },
+    "/api/billing/webhook": { "post": { "summary": "Stripe webhook receiver with HMAC verification & deduplication" } },
+    "/api/audit": { "get": { "summary": "List immutable tenant audit logs (audit:read)" } },
+    "/api/keys": {
+      "get": { "summary": "List masked tenant API keys (apikeys:manage)" },
+      "post": { "summary": "Generate SHA-256 hashed tenant API key (apikeys:manage)" }
+    }
+  }
+}
