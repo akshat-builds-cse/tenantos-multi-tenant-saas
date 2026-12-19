@@ -14,6 +14,7 @@ import {
   cancelSubscription,
 } from "../../api/billing.js";
 import SubscriptionSection from "../../components/SubscriptionSection.jsx";
+import BillingDashboardOverview from "../../components/BillingDashboardOverview.jsx";
 import { listAuditLogs, getSystemHealth } from "../../api/audit.js";
 import { listApiKeys, createApiKey, revokeApiKey } from "../../api/apikeys.js";
 import CommandPalette from "../../components/CommandPalette.jsx";
@@ -669,6 +670,7 @@ export default function ProjectsPage() {
 
         {activeTab === "billing" && (
           <div style={{ display: "grid", gap: 16 }}>
+            <BillingDashboardOverview billing={billing} tenantId={tenantId} onPrintInvoice={() => setShowInvoice(true)} />
             <SubscriptionSection
               billing={billing}
               usageCount={usage?.requestCount || 0}

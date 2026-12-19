@@ -20,12 +20,14 @@ async function handleResponse(res) {
 }
 
 export async function listApiKeys(auth = {}) {
-  const res = await fetch(`${API_BASE}/api/keys`, { headers: buildHeaders(auth) });
+  const res = await fetch(`${API_BASE}/api/keys`, {
+    credentials: "include", headers: buildHeaders(auth) });
   return handleResponse(res);
 }
 
 export async function createApiKey(payload, auth = {}) {
   const res = await fetch(`${API_BASE}/api/keys`, {
+    credentials: "include",
     method: "POST",
     headers: buildHeaders(auth),
     body: JSON.stringify(payload),
@@ -35,6 +37,7 @@ export async function createApiKey(payload, auth = {}) {
 
 export async function revokeApiKey(id, auth = {}) {
   const res = await fetch(`${API_BASE}/api/keys/${id}`, {
+    credentials: "include",
     method: "DELETE",
     headers: buildHeaders(auth),
   });

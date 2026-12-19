@@ -14,6 +14,7 @@ function buildHeaders({ tenantId = "alpha", role = "owner", userId = "65a0000000
 
 export async function listAuditLogs(limit = 50, auth = {}) {
   const res = await fetch(`${API_BASE}/api/audit?limit=${limit}`, {
+    credentials: "include",
     headers: buildHeaders(auth),
   });
   const json = await res.json();
@@ -25,6 +26,6 @@ export async function listAuditLogs(limit = 50, auth = {}) {
 }
 
 export async function getSystemHealth() {
-  const res = await fetch(`${API_BASE}/api/health`);
+  const res = await fetch(`${API_BASE}/api/health`, { credentials: "include" });
   return res.json();
 }

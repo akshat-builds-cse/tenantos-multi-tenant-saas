@@ -27,6 +27,7 @@ export async function listProjects({ status = "", search = "" } = {}, auth = {})
   if (search) qs.set("search", search);
   const query = qs.toString() ? `?${qs.toString()}` : "";
   const res = await fetch(`${API_BASE}/api/projects${query}`, {
+    credentials: "include",
     headers: buildHeaders(auth),
   });
   return handleResponse(res);
@@ -34,6 +35,7 @@ export async function listProjects({ status = "", search = "" } = {}, auth = {})
 
 export async function createProject(payload, auth = {}) {
   const res = await fetch(`${API_BASE}/api/projects`, {
+    credentials: "include",
     method: "POST",
     headers: buildHeaders(auth),
     body: JSON.stringify(payload),
@@ -43,6 +45,7 @@ export async function createProject(payload, auth = {}) {
 
 export async function updateProject(id, payload, auth = {}) {
   const res = await fetch(`${API_BASE}/api/projects/${id}`, {
+    credentials: "include",
     method: "PATCH",
     headers: buildHeaders(auth),
     body: JSON.stringify(payload),
@@ -52,6 +55,7 @@ export async function updateProject(id, payload, auth = {}) {
 
 export async function deleteProject(id, auth = {}) {
   const res = await fetch(`${API_BASE}/api/projects/${id}`, {
+    credentials: "include",
     method: "DELETE",
     headers: buildHeaders(auth),
   });
