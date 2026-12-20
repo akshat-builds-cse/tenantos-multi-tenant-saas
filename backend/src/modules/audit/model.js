@@ -11,8 +11,9 @@ const auditLogSchema = new mongoose.Schema(
     requestId: { type: String, default: null },
     metadata: { type: Object, default: {} },
     occurredAt: { type: Date, default: Date.now, index: true },
-  },
-  { timestamps: true }
+      ipAddress: { type: String, default: "" },
+    userAgent: { type: String, default: "" },
+  }, { timestamps: true }
 );
 
 export function getAuditLogModel(tenantDb) {
