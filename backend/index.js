@@ -1,3 +1,12 @@
+import { answerBillingQuery } from "./src/modules/billing/aiBillingAssistant.js";
+import { ROLE_PERMISSIONS } from "./src/middleware/rbacPolicy.js";
+import { getTenantProfile, updateTenantStatus, updateTenantBranding, buildTenantExport } from "./src/modules/tenants/tenantLifecycle.js";
+import { recordApiLog, getApiLogs, recordWebhookLog, getWebhookLogs, getIntegrationHealth } from "./src/modules/billing/integrationLogs.js";
+import { calculateGst } from "./src/modules/billing/taxEngine.js";
+import { nextDunningStep } from "./src/modules/billing/dunning.js";
+import { calculateProration, createRefundRecord, applyCreditBalance } from "./src/modules/billing/advancedBilling.js";
+import { createIdempotencyGuard } from "./src/middleware/idempotency.js";
+import { validateCoupon } from "./src/modules/billing/coupons.js";
 import { startExpiryScheduler } from "./src/jobs/expiryScheduler.js";
 import crypto from "node:crypto";
 import express from "express";
@@ -92,18 +101,26 @@ app.post(
 );
 
 app.use(express.json());
+app.use("/api/billing", createIdempotencyGuard());
+app.use("/api/projects", createIdempotencyGuard());
 app.use("/api", createTenantRateLimiter({ max: 120, windowMs: 60_000 }));
 
 const metrics = { startedAt: new Date().toISOString(), totalRequests: 0, statusCounts: {} };
 app.use((req, res, next) => {
+  const _t0 = Date.now();
   metrics.totalRequests += 1;
   res.on("finish", () => {
     const bucket = `${Math.floor(res.statusCode / 100)}xx`;
     metrics.statusCounts[bucket] = (metrics.statusCounts[bucket] || 0) + 1;
+    recordApiLog({ method: req.method, path: req.originalUrl, status: res.statusCode, durationMs: Date.now() - _t0, requestId: req.requestId });
   });
   next();
 });
 
+app.get("/api/logs/api", (_req, res) => res.json({ success: true, data: getApiLogs(30) }));
+app.get("/api/logs/webhooks", (_req, res) => res.json({ success: true, data: getWebhookLogs(30) }));
+app.post("/api/webhooks/test-dispatch", (req, res) => { const fail = Boolean(req.body?.simulateFail); const log = recordWebhookLog({ event: req.body?.event || "billing.invoice.paid", target: req.body?.target || "https://demo.webhook.local/hook", status: fail ? "failed" : "delivered", httpStatus: fail ? 502 : 200, attempt: Number(req.body?.attempt || 1), latencyMs: fail ? 310 : 64 }); return res.status(fail ? 502 : 200).json({ success: !fail, data: log }); });
+app.get("/api/integrations/health", (_req, res) => res.json({ success: true, data: getIntegrationHealth("connected") }));
 app.get("/api/metrics", (_req, res) => {
   const mem = process.memoryUsage();
   res.json({
@@ -151,6 +168,10 @@ app.post("/api/tenants", async (req, res) => {
   }
 });
 
+app.get("/api/tenants/:tenantId/profile", (req, res) => res.json({ success: true, data: getTenantProfile(req.params.tenantId) }));
+app.patch("/api/tenants/:tenantId/status", (req, res) => { try { return res.json({ success: true, data: updateTenantStatus(req.params.tenantId, req.body?.status, req.body?.reason) }); } catch (e) { return res.status(400).json({ success: false, message: e.message }); } });
+app.patch("/api/tenants/:tenantId/branding", (req, res) => res.json({ success: true, data: updateTenantBranding(req.params.tenantId, req.body || {}) }));
+app.get("/api/tenants/:tenantId/export", (req, res) => { const data = buildTenantExport(req.params.tenantId); res.setHeader("Content-Disposition", "attachment; filename=tenant-export.json"); res.json(data); });
 app.get("/api/tenant/config", tenantResolver, (req, res) => {
   const { name, subdomain, branding, plan } = req.tenant;
   res.json({ name, subdomain, branding, plan });
@@ -158,10 +179,18 @@ app.get("/api/tenant/config", tenantResolver, (req, res) => {
 
 let fxCache={ts:0,usdInr:84};
 app.get("/api/public/fx",async(_req,res)=>{if(Date.now()-fxCache.ts>3600000){try{const r=await fetch("https://open.er-api.com/v6/latest/USD");const j=await r.json();if(j?.rates?.INR)fxCache={ts:Date.now(),usdInr:Number(j.rates.INR.toFixed(2))};}catch{fxCache.ts=Date.now();}}res.json({success:true,base:"USD",rates:{USD:1,INR:fxCache.usdInr},cachedAt:new Date(fxCache.ts).toISOString()});});
+app.post("/api/public/coupons/validate", (req, res) => { const result = validateCoupon(req.body || {}); return res.status(result.valid ? 200 : 400).json({ success: result.valid, data: result }); });
+app.get("/api/rbac/permissions", (_req, res) => res.json({ success: true, data: ROLE_PERMISSIONS }));
 app.get("/api/public/plans", (_req, res) => res.json({ success: true, data: { plans: listActivePlans() }, message: "OK" }));
 app.use("/api/platform/billing", attachTenantDb, createBillingRouter());
 app.use("/api/projects", attachTenantDb, enforceSubscription, createProjectRouter({ authenticate: authenticateRequest, trackUsage }));
 app.use("/api/usage", attachTenantDb, createUsageRouter());
+app.post("/api/billing/tax/preview", (req, res) => res.json({ success: true, data: calculateGst(req.body || {}) }));
+app.post("/api/billing/dunning/next", (req, res) => res.json({ success: true, data: nextDunningStep(req.body || {}) }));
+app.post("/api/billing/proration/preview", (req, res) => res.json({ success: true, data: calculateProration(req.body || {}) }));
+app.post("/api/billing/refunds", (req, res) => { try { return res.status(201).json({ success: true, data: createRefundRecord(req.body || {}) }); } catch (e) { return res.status(400).json({ success: false, message: e.message }); } });
+app.post("/api/billing/credits/apply", (req, res) => res.json({ success: true, data: applyCreditBalance(req.body || {}) }));
+app.post("/api/billing/assistant", (req, res) => res.json({ success: true, answer: answerBillingQuery(req.body?.query, req.body?.snapshot) }));
 app.use("/api/billing", attachTenantDb, createBillingRouter());
 app.use("/api/audit", attachTenantDb, createAuditRouter());
 app.use("/api/keys", attachTenantDb, createApiKeyRouter());
