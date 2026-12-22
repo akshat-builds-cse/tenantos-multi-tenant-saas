@@ -1,3 +1,11 @@
+import "../../cosmic-theme.css";
+import ProjectsWorkspaceCosmic from "../../components/ProjectsWorkspaceCosmic.jsx";
+import ApiIsolationLabPro from "../../components/ApiIsolationLabPro.jsx";
+import TeamRbacPro from "../../components/TeamRbacPro.jsx";
+import ApiKeysPro from "../../components/ApiKeysPro.jsx";
+import SecurityAuditPro from "../../components/SecurityAuditPro.jsx";
+import ApiAnalyticsPro from "../../components/ApiAnalyticsPro.jsx";
+import logoImg from "../../assets/logo.jpeg";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -353,13 +361,11 @@ export default function ProjectsPage() {
   const quotaPct = Math.min(Math.round(((usage?.requestCount || 0) / quotaLimit) * 100), 100);
 
   return (
-    <div className="tos-shell" data-theme={darkMode ? "dark" : "light"} style={{ display: "flex", minHeight: "100vh", background: "#f8fafc", color: "#0f172a" }}>
+    <div className="tenantos-cosmic-shell" className="tos-shell" data-theme={darkMode ? "dark" : "light"} style={{ display: "flex", minHeight: "100vh", background: "transparent", color: "#f8fafc" }}>
       <aside style={{ width: 250, background: "#0f172a", color: "#f8fafc", padding: 20, display: "flex", flexDirection: "column", justifyContent: "space-between", flexShrink: 0 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 28 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 10, background: theme.accent, display: "grid", placeItems: "center", fontWeight: 800, fontSize: 18 }}>
-              T
-            </div>
+            <img src={logoImg} alt="TenantOS" style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover" }} />
             <div>
               <div style={{ fontWeight: 700, fontSize: 16 }}>TenantOS</div>
               <div style={{ fontSize: 11, color: "#94a3b8" }}>{theme.name} • Enterprise</div>
@@ -399,13 +405,25 @@ export default function ProjectsPage() {
         </div>
 
         <div style={{ fontSize: 12, color: "#94a3b8", borderTop: "1px solid #1e293b", paddingTop: 14 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+          {/* TENANTOS_GO_PREMIUM */}
+        <div style={{ margin: "12px 0 14px", padding: "14px 12px", borderRadius: 14, border: "1px solid rgba(34,211,238,0.45)", background: "linear-gradient(145deg, #0b1f44 0%, #0e2d5c 55%, #08152e 100%)", textAlign: "center", boxShadow: "0 8px 24px rgba(34,211,238,0.12)" }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", marginBottom: 4 }}>Go Premium!</div>
+          <div style={{ fontSize: 11, lineHeight: 1.35, color: "rgba(207,250,254,0.85)", marginBottom: 10 }}>
+            Unlock higher quotas &amp; save 20% annually
+          </div>
+          <Link to="/subscription" style={{ display: "block", width: "100%", padding: "7px 0", borderRadius: 10, background: "rgba(255,255,255,0.14)", color: "#fff", fontSize: 12, fontWeight: 700, textDecoration: "none", border: "1px solid rgba(255,255,255,0.18)" }}>
+            Subscribe
+          </Link>
+        </div>
+        {/* /TENANTOS_GO_PREMIUM */}
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
             <span><span className="tos-pulse-dot" />Atlas DB</span>
             <span style={{ color: health?.dbStatus === "connected" ? "#34d399" : "#fbbf24", fontWeight: 600 }}>
               {health?.dbStatus === "connected" ? `Connected (${health.latencyMs}ms)` : "Checking..."}
             </span>
           </div>
           <div style={{ display: "flex", justifyContent: "space-between" }}>
+          
             <span>Active Role</span>
             <strong style={{ color: "#fff" }}>{role.toUpperCase()}</strong>
           </div>
@@ -415,6 +433,18 @@ export default function ProjectsPage() {
           <Link to="/login" style={{ display: "inline-block", marginTop: 10, color: "#93c5fd", textDecoration: "none" }}>
             ← Subdomain Login Page
           </Link>
+        <button
+          id="tenantos-logout-btn"
+          type="button"
+          onClick={() => {
+            sessionStorage.removeItem("tenantos_authed");
+            localStorage.removeItem("tenantos_role");
+            window.location.href = "/login";
+          }}
+          style={{ width: "100%", marginTop: 8, padding: "8px 12px", borderRadius: 10, border: "1px solid rgba(244,63,94,0.4)", background: "rgba(244,63,94,0.12)", color: "#fda4af", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+        >
+          ⎋ Logout
+        </button>
         </div>
       </aside>
 
@@ -442,7 +472,7 @@ export default function ProjectsPage() {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", color: "#334155", cursor: "pointer", fontSize: 13 }}
+              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "rgba(18,15,42,0.88)", color: "#e2e8f0", cursor: "pointer", fontSize: 13 }}
             >
               ⌘K Jump
             </button>
@@ -454,11 +484,11 @@ export default function ProjectsPage() {
             >
               {seeding ? "Seeding..." : "+ Load Demo Data"}
             </button>
-            <select value={tenantId} onChange={(e) => setTenantId(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff" }}>
+            <select value={tenantId} onChange={(e) => setTenantId(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "rgba(18,15,42,0.88)" }}>
               <option value="alpha">Tenant: Alpha Corp</option>
               <option value="beta">Tenant: Beta Labs</option>
             </select>
-            <select value={role} onChange={(e) => setRole(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff" }}>
+            <select value={role} onChange={(e) => setRole(e.target.value)} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #cbd5e1", background: "rgba(18,15,42,0.88)" }}>
               <option value="owner">Role: Owner</option>
               <option value="admin">Role: Admin</option>
               <option value="member">Role: Member</option>
@@ -479,191 +509,31 @@ export default function ProjectsPage() {
         )}
 
         {activeTab === "projects" && (
-          <>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14, marginBottom: 20 }}>
-              {[
-                { label: "Total Projects", value: stats.total },
-                { label: "In Progress", value: stats.inProgress },
-                { label: "High / Urgent", value: stats.highUrgent },
-                { label: "Completion Rate", value: `${stats.rate}%` },
-              ].map((kpi) => (
-                <div key={kpi.label} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16 }}>
-                  <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>{kpi.label}</div>
-                  <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{kpi.value}</div>
-                </div>
-              ))}
-            </div>
-
-            <form onSubmit={handleCreate} style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 16, marginBottom: 18 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 10, color: "#334155" }}>Create New Project</div>
-              <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1.5fr 120px 120px 140px 1fr auto", gap: 8 }}>
-                <input type="text" placeholder="Project name *" value={name} onChange={(e) => setName(e.target.value)} required style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1" }} />
-                <input type="text" placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1" }} />
-                <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ padding: "8px 8px", borderRadius: 6, border: "1px solid #cbd5e1" }}>
-                  {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-                </select>
-                <select value={priority} onChange={(e) => setPriority(e.target.value)} style={{ padding: "8px 8px", borderRadius: 6, border: "1px solid #cbd5e1" }}>
-                  {PRIORITY_OPTIONS.map((p) => <option key={p} value={p}>{PRIORITY_BADGE[p].label}</option>)}
-                </select>
-                <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} style={{ padding: "7px 8px", borderRadius: 6, border: "1px solid #cbd5e1" }} />
-                <input type="text" placeholder="Tags (comma)" value={tagsInput} onChange={(e) => setTagsInput(e.target.value)} style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1" }} />
-                <button type="submit" style={{ padding: "8px 16px", background: theme.accent, color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}>
-                  + Add
-                </button>
-              </div>
-            </form>
-
-            <div style={{ display: "flex", gap: 10, marginBottom: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <input
-                type="text"
-                placeholder="Instant search by name, description, or tag..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                style={{ flex: 1, minWidth: 220, padding: "8px 12px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff" }}
-              />
-              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff" }}>
-                <option value="">All Statuses</option>
-                {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-              </select>
-              <select value={priorityFilter} onChange={(e) => setPriorityFilter(e.target.value)} style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff" }}>
-                <option value="">All Priorities</option>
-                {PRIORITY_OPTIONS.map((p) => <option key={p} value={p}>{PRIORITY_BADGE[p].label}</option>)}
-              </select>
-              <button type="button" onClick={() => setViewMode(viewMode === "list" ? "kanban" : "list")} style={{ padding: "8px 12px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontWeight: 500 }}>
-                {viewMode === "list" ? "Kanban Board" : "List View"}
-              </button>
-            </div>
-
-            {loading ? (
-              <p>Loading workspace...</p>
-            ) : viewMode === "list" ? (
-              <div style={{ display: "grid", gap: 10 }}>
-                {filteredProjects.length === 0 ? (
-                  <div style={{ background: "#fff", padding: 28, borderRadius: 10, border: "1px solid #e2e8f0", color: "#64748b", textAlign: "center" }}>
-                    No projects match your filters. Click <strong>+ Load Demo Data</strong> above to populate sample projects!
-                  </div>
-                ) : (
-                  filteredProjects.map((p) => {
-                    const prio = PRIORITY_BADGE[p.priority || "medium"];
-                    return (
-                      <div
-                        key={p.id}
-                        onClick={() => openDrawer(p)}
-                        className="tos-card" style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", cursor: "pointer", gap: 12 }}
-                      >
-                        <div>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                            <span style={{ fontWeight: 600, fontSize: 15 }}>{p.name}</span>
-                            <span style={{ background: prio.bg, color: prio.text, fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 999 }}>
-                              {prio.label}
-                            </span>
-                            {p.dueDate && <span style={{ fontSize: 12, color: "#64748b" }}>Due {p.dueDate}</span>}
-                            {(p.tags || []).map((t) => (
-                              <span key={t} style={{ fontSize: 11, background: "#f1f5f9", color: "#475569", padding: "2px 7px", borderRadius: 4 }}>#{t}</span>
-                            ))}
-                          </div>
-                          {p.description && <div style={{ color: "#64748b", fontSize: 13, marginTop: 4 }}>{p.description}</div>}
-                        </div>
-                        <div style={{ display: "flex", gap: 8 }} onClick={(e) => e.stopPropagation()}>
-                          <select value={p.status} onChange={(e) => handleStatusChange(p.id, e.target.value)} style={{ padding: "6px 8px", borderRadius: 6, border: "1px solid #cbd5e1" }}>
-                            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-                          </select>
-                          <button type="button" onClick={() => openDrawer(p)} style={{ padding: "6px 10px", background: "#f1f5f9", color: "#0f172a", border: "1px solid #cbd5e1", borderRadius: 6, cursor: "pointer" }}>
-                            Inspect
-                          </button>
-                          <button type="button" onClick={() => handleDelete(p.id)} style={{ padding: "6px 10px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}>
-                            Delete
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14 }}>
-                {STATUS_OPTIONS.map((col) => (
-                  <div
-                    key={col}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const draggedId = e.dataTransfer.getData("text/plain");
-                      if (draggedId) handleStatusChange(draggedId, col);
-                    }}
-                    className="tos-kanban-col" style={{ background: "#f1f5f9", borderRadius: 10, padding: 12, minHeight: 220 }}
-                  >
-                    <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 10, display: "flex", justifyContent: "space-between" }}>
-                      <span>{STATUS_LABELS[col]}</span>
-                      <span style={{ color: "#64748b" }}>{filteredProjects.filter((p) => p.status === col).length}</span>
-                    </div>
-                    <div style={{ display: "grid", gap: 8 }}>
-                      {filteredProjects.filter((p) => p.status === col).map((p) => {
-                        const prio = PRIORITY_BADGE[p.priority || "medium"];
-                        return (
-                          <div
-                            key={p.id}
-                            draggable
-                            onDragStart={(e) => e.dataTransfer.setData("text/plain", p.id)}
-                            onClick={() => openDrawer(p)}
-                            title="Drag to another column or click to inspect"
-                            style={{ background: "#fff", padding: 12, borderRadius: 8, border: "1px solid #e2e8f0", cursor: "grab" }}
-                          >
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                              <span style={{ fontWeight: 600, fontSize: 14 }}>{p.name}</span>
-                              <span style={{ background: prio.bg, color: prio.text, fontSize: 10, fontWeight: 700, padding: "2px 6px", borderRadius: 999 }}>{prio.label}</span>
-                            </div>
-                            {p.description && <div style={{ fontSize: 12, color: "#64748b", marginTop: 4 }}>{p.description}</div>}
-                            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10 }} onClick={(e) => e.stopPropagation()}>
-                              <select value={p.status} onChange={(e) => handleStatusChange(p.id, e.target.value)} style={{ fontSize: 12, padding: "4px 6px" }}>
-                                {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
-                              </select>
-                              <button type="button" onClick={() => handleDelete(p.id)} style={{ fontSize: 12, color: "#dc2626", background: "none", border: "none", cursor: "pointer" }}>
-                                Delete
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
+          <ProjectsWorkspaceCosmic
+            initialProjects={typeof projects !== "undefined" ? projects : []}
+            role={role}
+            tenantId={tenantId}
+            onCreate={async (payload) => {
+              try {
+                await createProject(payload, auth);
+                await refreshProjects?.();
+              } catch (err) {
+                console.error(err);
+              }
+            }}
+            onDelete={handleDelete}
+            onStatusChange={handleStatusChange}
+          />
         )}
 
         {activeTab === "usage" && (
-          <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 22 }}>
+          <div>
             {!isPrivileged ? (
-              <div style={{ color: "#991b1b" }}>[PERMISSION_DENIED] Only Owner/Admin can view API usage analytics.</div>
+              <div style={{ background: "rgba(18,15,42,0.88)", border: "1px solid #fecaca", borderRadius: 12, padding: 20, color: "#991b1b" }}>
+                [PERMISSION_DENIED] Only Owner/Admin can view API usage analytics.
+              </div>
             ) : (
-              <>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                  <div>
-                    <div style={{ fontSize: 13, color: "#64748b" }}>Billing Cycle: {usage?.month || "-"}</div>
-                    <div style={{ fontSize: 28, fontWeight: 700 }}>{usage?.requestCount ?? 0} / {quotaLimit} Included 2xx Calls</div>
-                  </div>
-                  <button type="button" onClick={exportUsageCsv} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontWeight: 600 }}>
-                    Export CSV
-                  </button>
-                </div>
-                <div style={{ background: "#f1f5f9", height: 10, borderRadius: 999, overflow: "hidden", marginBottom: 22 }}>
-                  <div style={{ width: `${quotaPct}%`, height: "100%", background: theme.accent }} />
-                </div>
-                <div style={{ display: "grid", gap: 10 }}>
-                  {(usage?.daily || []).map((d) => (
-                    <div key={d.date} style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <div style={{ width: 100, fontSize: 13, color: "#475569" }}>{d.date}</div>
-                      <div style={{ flex: 1, background: "#f1f5f9", borderRadius: 6, height: 18, overflow: "hidden" }}>
-                        <div style={{ width: `${Math.round((d.count / maxDailyCount) * 100)}%`, height: "100%", background: theme.accent }} />
-                      </div>
-                      <div style={{ width: 40, textAlign: "right", fontWeight: 600 }}>{d.count}</div>
-                    </div>
-                  ))}
-                  {!usage?.daily?.length && <p style={{ color: "#64748b" }}>No tracked API requests yet this month.</p>}
-                </div>
-              </>
+              <ApiAnalyticsPro usage={usage} tenantId={tenantId} />
             )}
           </div>
         )}
@@ -680,11 +550,11 @@ export default function ProjectsPage() {
               readOnly={false}
             />
             {!isPrivileged ? (
-              <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20, color: "#991b1b" }}>
+              <div style={{ background: "rgba(18,15,42,0.88)", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20, color: "#991b1b" }}>
                 [PERMISSION_DENIED] Only Owner/Admin can access Billing & Invoices.
               </div>
             ) : (
-              <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 22 }}>
+              <div style={{ background: "rgba(18,15,42,0.88)", border: "1px solid #e2e8f0", borderRadius: 10, padding: 22 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
                   <div>
                     <div style={{ fontSize: 12, color: "#64748b", fontWeight: 600 }}>CURRENT MONTHLY ESTIMATE ({billing?.month})</div>
@@ -697,7 +567,7 @@ export default function ProjectsPage() {
                     </div>
                   </div>
                   <div style={{ display: "flex", gap: 10 }}>
-                    <button type="button" onClick={() => setShowInvoice(true)} style={{ padding: "10px 16px", background: "#fff", color: "#0f172a", border: "1px solid #cbd5e1", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>
+                    <button type="button" onClick={() => setShowInvoice(true)} style={{ padding: "10px 16px", background: "rgba(18,15,42,0.88)", color: "#f8fafc", border: "1px solid #cbd5e1", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>
                       View Printable Invoice
                     </button>
                     <button type="button" onClick={handleSetupBilling} style={{ padding: "10px 18px", background: theme.accent, color: "#fff", border: "none", borderRadius: 8, cursor: "pointer", fontWeight: 600 }}>
@@ -711,150 +581,29 @@ export default function ProjectsPage() {
         )}
 
         {activeTab === "audit" && (
-          <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20 }}>
+          <div>
             {!isPrivileged ? (
-              <div style={{ color: "#991b1b" }}>[PERMISSION_DENIED] Only Owner/Admin can inspect tenant audit logs.</div>
-            ) : auditLogs.length === 0 ? (
-              <p style={{ color: "#64748b" }}>No audit events recorded yet. Create, update, or delete a project to see live audit logs.</p>
-            ) : (
-              <div style={{ display: "grid", gap: 10 }}>
-                {auditLogs.map((log) => (
-                  <div key={log.id} style={{ borderBottom: "1px solid #f1f5f9", paddingBottom: 10, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
-                    <div>
-                      <span style={{ background: theme.soft, color: theme.accent, padding: "2px 8px", borderRadius: 6, fontSize: 12, fontWeight: 700, marginRight: 8 }}>
-                        {log.action}
-                      </span>
-                      <strong>{log.targetName || log.targetId}</strong>
-                      <div style={{ fontSize: 12, color: "#64748b", marginTop: 3 }}>
-                        Actor role: {log.actorRole} • Request ID: <code>{log.requestId || "n/a"}</code>
-                      </div>
-                    </div>
-                    <div style={{ fontSize: 12, color: "#64748b" }}>
-                      {new Date(log.occurredAt).toLocaleString()}
-                    </div>
-                  </div>
-                ))}
+              <div style={{ background: "rgba(18,15,42,0.88)", border: "1px solid #fecaca", borderRadius: 12, padding: 20, color: "#991b1b" }}>
+                [PERMISSION_DENIED] Only Owner/Admin can access Security Audit Log.
               </div>
+            ) : (
+              <SecurityAuditPro logs={typeof auditLogs !== "undefined" ? auditLogs : []} />
             )}
           </div>
         )}
 
-        
         {activeTab === "keys" && (
-          <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20 }}>
-            {!isPrivileged ? (
-              <div style={{ color: "#991b1b" }}>[PERMISSION_DENIED] Only Owner/Admin can manage tenant API keys.</div>
-            ) : (
-              <>
-                <div style={{ display: "flex", gap: 10, marginBottom: 16 }}>
-                  <input
-                    type="text"
-                    placeholder="Key name (e.g. CI/CD Pipeline)"
-                    value={newKeyName}
-                    onChange={(e) => setNewKeyName(e.target.value)}
-                    style={{ flex: 1, padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1" }}
-                  />
-                  <select value={newKeyRole} onChange={(e) => setNewKeyRole(e.target.value)} style={{ padding: "8px 10px", borderRadius: 6, border: "1px solid #cbd5e1" }}>
-                    <option value="admin">admin</option>
-                    <option value="member">member</option>
-                    <option value="viewer">viewer</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (!newKeyName.trim()) return;
-                      setError("");
-                      try {
-                        const res = await createApiKey({ name: newKeyName.trim(), role: newKeyRole }, auth);
-                        setCreatedKey(res.plaintextKey);
-                        setNewKeyName("");
-                        await loadAll();
-                      } catch (err) {
-                        setError(err.message);
-                      }
-                    }}
-                    style={{ padding: "8px 16px", background: theme.accent, color: "#fff", border: "none", borderRadius: 6, cursor: "pointer", fontWeight: 600 }}
-                  >
-                    + Generate Key
-                  </button>
-                </div>
-
-                {createdKey && (
-                  <div style={{ background: "#ecfdf5", border: "1px solid #6ee7b7", padding: 12, borderRadius: 8, marginBottom: 16 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: "#065f46" }}>Save this API key now — it is hashed with SHA-256 and will never be shown again:</div>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-                      <code style={{ fontSize: 13 }}>{createdKey}</code>
-                      <button type="button" onClick={() => navigator.clipboard?.writeText(createdKey)} style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid #10b981", background: "#fff", cursor: "pointer" }}>Copy</button>
-                    </div>
-                  </div>
-                )}
-
-                <div style={{ display: "grid", gap: 10 }}>
-                  {apiKeys.length === 0 ? (
-                    <p style={{ color: "#64748b" }}>No API keys generated yet.</p>
-                  ) : (
-                    apiKeys.map((k) => (
-                      <div key={k.id} style={{ borderBottom: "1px solid #f1f5f9", paddingBottom: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <div>
-                          <strong>{k.name}</strong> <code style={{ marginLeft: 8, color: "#475569" }}>{k.keyPrefix}</code>
-                          <div style={{ fontSize: 12, color: "#64748b" }}>Role: {k.role} • Status: {k.revokedAt ? "Revoked" : "Active"}</div>
-                        </div>
-                        {!k.revokedAt && (
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await revokeApiKey(k.id, auth);
-                              await loadAll();
-                            }}
-                            style={{ padding: "6px 10px", background: "#dc2626", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
-                          >
-                            Revoke
-                          </button>
-                        )}
-                      </div>
-                    ))
-                  )}
-                </div>
-              </>
-            )}
-          </div>
+          <ApiKeysPro role={role} />
         )}
 
         {activeTab === "rbac" && (
-          <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20, overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-              <thead>
-                <tr style={{ borderBottom: "2px solid #e2e8f0", textAlign: "left" }}>
-                  <th style={{ padding: "10px 8px" }}>Permission</th>
-                  <th style={{ padding: "10px 8px" }}>Capability</th>
-                  {["owner", "admin", "member", "viewer"].map((r) => (
-                    <th key={r} style={{ padding: "10px 8px", textAlign: "center", background: role === r ? theme.soft : "transparent", color: role === r ? theme.accent : "#0f172a" }}>
-                      {r.toUpperCase()}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {RBAC_MATRIX.map((row) => (
-                  <tr key={row.perm} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                    <td style={{ padding: "10px 8px" }}><code>{row.perm}</code></td>
-                    <td style={{ padding: "10px 8px", color: "#475569" }}>{row.desc}</td>
-                    {["owner", "admin", "member", "viewer"].map((r) => (
-                      <td key={r} style={{ padding: "10px 8px", textAlign: "center", background: role === r ? "#fafafa" : "transparent" }}>
-                        {row[r] ? "✅" : "—"}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TeamRbacPro role={role} />
         )}
 
-        
         {activeTab === "lab" && (
           <div style={{ display: "grid", gap: 16 }}>
-            <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20, color: "#0f172a" }}>
+            <div style={{ marginBottom: 18 }}><ApiIsolationLabPro tenantId={tenantId} role={role} /></div>
+            <div style={{ background: "rgba(18,15,42,0.88)", border: "1px solid #e2e8f0", borderRadius: 10, padding: 20, color: "#f8fafc" }}>
               <h2 style={{ margin: "0 0 6px", fontSize: 18 }}>Interactive Security & Architecture Verifier</h2>
               <p style={{ margin: "0 0 16px", fontSize: 13, color: "#64748b" }}>
                 Run live checks against the backend to demonstrate Multi-Tenant Isolation, RBAC, and Rate Limiting.
@@ -896,7 +645,7 @@ export default function ProjectsPage() {
                       detail: "HTTP " + res.status + " -> " + (j.error?.code || "BLOCKED") + " (" + (j.error?.message || "") + ")",
                     }, ...prev.slice(0, 5)]);
                   }}
-                  style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontWeight: 600 }}
+                  style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "rgba(18,15,42,0.88)", cursor: "pointer", fontWeight: 600 }}
                 >
                   ▶ Test RBAC Guard (403)
                 </button>
@@ -913,7 +662,7 @@ export default function ProjectsPage() {
                       detail: "Limit: " + res.headers.get("x-ratelimit-limit") + " | Remaining: " + res.headers.get("x-ratelimit-remaining") + " | Paths: " + Object.keys(spec.paths || {}).length,
                     }, ...prev.slice(0, 5)]);
                   }}
-                  style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer", fontWeight: 600 }}
+                  style={{ padding: "9px 14px", borderRadius: 8, border: "1px solid #cbd5e1", background: "rgba(18,15,42,0.88)", cursor: "pointer", fontWeight: 600 }}
                 >
                   ▶ Inspect RateLimit & OpenAPI
                 </button>
@@ -950,10 +699,10 @@ export default function ProjectsPage() {
         />
 
         {selectedProject && editForm && (
-          <div className="tos-drawer" style={{ position: "fixed", top: 0, right: 0, width: 420, height: "100vh", background: "#fff", boxShadow: "-8px 0 30px rgba(15,23,42,0.15)", padding: 24, zIndex: 50, overflowY: "auto", boxSizing: "border-box" }}>
+          <div className="tos-drawer" style={{ position: "fixed", top: 0, right: 0, width: 420, height: "100vh", background: "rgba(18,15,42,0.88)", boxShadow: "-8px 0 30px rgba(15,23,42,0.15)", padding: 24, zIndex: 50, overflowY: "auto", boxSizing: "border-box" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
               <h2 style={{ margin: 0, fontSize: 18 }}>Project Details</h2>
-              <button type="button" onClick={() => setSelectedProject(null)} style={{ background: "#f1f5f9", border: "none", borderRadius: 6, padding: "6px 10px", cursor: "pointer" }}>
+              <button type="button" onClick={() => setSelectedProject(null)} style={{ background: "rgba(18,15,42,0.88)", border: "none", borderRadius: 6, padding: "6px 10px", cursor: "pointer" }}>
                 Close ✕
               </button>
             </div>
@@ -995,7 +744,7 @@ export default function ProjectsPage() {
                 <input type="text" value={editForm.tagsInput} onChange={(e) => setEditForm({ ...editForm, tagsInput: e.target.value })} style={{ width: "100%", marginTop: 4, padding: 8, borderRadius: 6, border: "1px solid #cbd5e1", boxSizing: "border-box" }} />
               </label>
 
-              <div style={{ fontSize: 12, color: "#64748b", background: "#f8fafc", padding: 10, borderRadius: 8 }}>
+              <div style={{ fontSize: 12, color: "#64748b", background: "transparent", padding: 10, borderRadius: 8 }}>
                 <div>ID: <code>{selectedProject.id}</code></div>
                 <div>Tenant: <strong>{tenantId}</strong></div>
               </div>
@@ -1014,7 +763,7 @@ export default function ProjectsPage() {
 
         {showInvoice && billing && (
           <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", display: "grid", placeItems: "center", zIndex: 60 }}>
-            <div className="tos-modal" style={{ background: "#fff", width: 520, maxWidth: "92vw", borderRadius: 12, padding: 28, boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
+            <div className="tos-modal" style={{ background: "rgba(18,15,42,0.88)", width: 520, maxWidth: "92vw", borderRadius: 12, padding: 28, boxShadow: "0 20px 50px rgba(0,0,0,0.25)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #e2e8f0", paddingBottom: 14, marginBottom: 18 }}>
                 <div>
                   <div style={{ fontWeight: 800, fontSize: 18 }}>TenantOS Metered Invoice</div>
@@ -1041,7 +790,7 @@ export default function ProjectsPage() {
               </div>
 
               <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-                <button type="button" onClick={() => setShowInvoice(false)} style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid #cbd5e1", background: "#fff", cursor: "pointer" }}>
+                <button type="button" onClick={() => setShowInvoice(false)} style={{ padding: "8px 14px", borderRadius: 6, border: "1px solid #cbd5e1", background: "rgba(18,15,42,0.88)", cursor: "pointer" }}>
                   Close
                 </button>
                 <button type="button" onClick={() => window.print()} style={{ padding: "8px 16px", borderRadius: 6, border: "none", background: theme.accent, color: "#fff", cursor: "pointer", fontWeight: 600 }}>

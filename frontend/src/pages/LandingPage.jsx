@@ -1,4 +1,6 @@
-import React from "react";
+import logoImg from "../assets/logo.jpeg";
+import React, { useState } from "react";
+import ContactSupportModal from "../components/ContactSupportModal";
 import { Link } from "react-router-dom";
 
 const FEATURES = [
@@ -11,15 +13,17 @@ const FEATURES = [
 ];
 
 export default function LandingPage() {
+  const [contactOpen, setContactOpen] = useState(false);
   return (
     <div className="min-h-screen bg-[#07090e] text-slate-100 selection:bg-emerald-500/30">
       <header className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between border-b border-white/10">
         <div className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-emerald-400 to-cyan-500 flex items-center justify-center font-bold text-slate-950">T</div>
+          <img src={logoImg} alt="TenantOS" className="h-9 w-9 rounded-lg object-cover ring-1 ring-purple-400/30" />
           <span className="font-semibold tracking-tight text-white">TenantOS</span>
         </div>
         <div className="flex items-center gap-3">
           <Link to="/subscription" className="text-sm text-slate-300 hover:text-white">Pricing</Link>
+          <button onClick={() => setContactOpen(true)} className="text-sm text-slate-300 hover:text-white">Support</button>
           <Link to="/login" className="px-4 py-1.5 rounded-lg text-sm font-medium border border-white/15 bg-white/5 hover:bg-white/10">Sign In</Link>
         </div>
       </header>
@@ -36,8 +40,8 @@ export default function LandingPage() {
             TenantOS delivers database-isolated workspaces, real-time usage metering, automated subscription enforcement, enterprise audit logs, and a dual-mode payment engine built for scale.
           </p>
           <div className="mt-8 flex flex-wrap gap-4">
-            <Link to="/projects" className="px-6 py-3 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
-              Launch Demo Workspace →
+            <Link to="/login" className="px-6 py-3 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+              Sign In to Workspace →
             </Link>
             <Link to="/subscription" className="px-6 py-3 rounded-xl text-sm font-medium border border-white/15 bg-white/5 hover:bg-white/10 text-white transition">
               View Plans & Pricing
@@ -58,7 +62,9 @@ export default function LandingPage() {
       <footer className="max-w-6xl mx-auto px-6 py-8 border-t border-white/10 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
         <span>TenantOS — Multi-Tenant B2B SaaS</span>
         <span>Express · MongoDB · React · Vite</span>
+        <button onClick={() => setContactOpen(true)} className="text-emerald-400 hover:underline">Contact Support</button>
       </footer>
+      <ContactSupportModal open={contactOpen} onClose={() => setContactOpen(false)} />
     </div>
   );
 }

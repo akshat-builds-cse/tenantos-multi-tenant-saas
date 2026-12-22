@@ -1,0 +1,150 @@
+html, body, #root {
+  background: #060410 !important;
+  color: #f8fafc !important;
+  min-height: 100vh;
+}
+
+.tenantos-cosmic-shell {
+  background:
+    radial-gradient(750px circle at 18% -10%, rgba(124, 58, 237, 0.34), transparent 55%),
+    radial-gradient(600px circle at 88% 18%, rgba(192, 38, 211, 0.18), transparent 52%),
+    linear-gradient(180deg, #0b0720 0%, #060410 100%) !important;
+  color: #f8fafc !important;
+  min-height: 100vh;
+}
+
+.tenantos-cosmic-shell aside {
+  background: linear-gradient(180deg, rgba(16, 11, 38, 0.96) 0%, rgba(7, 5, 18, 0.98) 100%) !important;
+  border-right: 1px solid rgba(139, 92, 246, 0.28) !important;
+}
+
+/* Fix EVERY top header title, button & dropdown to crisp white */
+.tenantos-cosmic-shell main h1,
+.tenantos-cosmic-shell main h2,
+.tenantos-cosmic-shell main h3,
+.tenantos-cosmic-shell main h4,
+.tenantos-cosmic-shell header,
+.tenantos-cosmic-shell header * {
+  color: #f8fafc !important;
+}
+
+.tenantos-cosmic-shell select,
+.tenantos-cosmic-shell input:not([type="range"]):not([type="checkbox"]),
+.tenantos-cosmic-shell textarea,
+.tenantos-cosmic-shell main > div:first-child button {
+  background-color: rgba(24, 18, 56, 0.96) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(139, 92, 246, 0.48) !important;
+  box-shadow: 0 0 18px rgba(124, 58, 237, 0.14) !important;
+}
+
+.tenantos-cosmic-shell option {
+  background: #120d2d !important;
+  color: #ffffff !important;
+}
+
+/* Glass cards everywhere */
+.tenantos-cosmic-shell .bg-white,
+.tenantos-cosmic-shell .bg-slate-50,
+.tenantos-cosmic-shell .bg-slate-50\/70,
+.tenantos-cosmic-shell .bg-\[\#f7f8fa\],
+.tenantos-cosmic-shell .bg-\[\#f6f8fc\],
+.tenantos-cosmic-shell .bg-\[\#0f172a\],
+.tenantos-cosmic-shell .bg-\[\#0d152a\],
+.tenantos-cosmic-shell .bg-\[\#101524\],
+.tenantos-cosmic-shell .bg-\[\#13192b\] {
+  background-color: rgba(20, 15, 46, 0.86) !important;
+  border-color: rgba(139, 92, 246, 0.3) !important;
+  color: #f8fafc !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+.tenantos-cosmic-shell .bg-\[\#0b1220\],
+.tenantos-cosmic-shell .bg-\[\#0d111d\],
+.tenantos-cosmic-shell .bg-\[\#080e1f\] {
+  background: radial-gradient(circle at top left, rgba(64, 34, 140, 0.5) 0%, rgba(12, 9, 28, 0.96) 55%, rgba(7, 5, 18, 0.98) 100%) !important;
+  border-color: rgba(139, 92, 246, 0.35) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 32px rgba(124, 58, 237, 0.12) !important;
+}
+
+.tenantos-cosmic-shell .text-slate-900,
+.tenantos-cosmic-shell .text-slate-800 { color: #ffffff !important; }
+.tenantos-cosmic-shell .text-slate-700,
+.tenantos-cosmic-shell .text-slate-600 { color: #e2e8f0 !important; }
+.tenantos-cosmic-shell .text-slate-500,
+.tenantos-cosmic-shell .text-slate-400 { color: #a5b4fc !important; }
+
+.tenantos-cosmic-shell [style*="991b1b"],
+.tenantos-cosmic-shell [style*="dc2626"] {
+  color: #fda4af !important;
+}
+
+.tenantos-cosmic-shell tbody tr:hover {
+  background-color: rgba(139, 92, 246, 0.16) !important;
+}
+
+/* === 3D / 4D Cinematic Depth & Living Aurora Layer === */
+@keyframes cosmicAurora {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.tenantos-cosmic-shell {
+  position: relative;
+  perspective: 1200px;
+  background-size: 160% 160% !important;
+  animation: cosmicAurora 18s ease-in-out infinite;
+}
+
+/* Smooth 3D lift + violet rim-glow on glass cards */
+.tenantos-cosmic-shell main .rounded-2xl,
+.tenantos-cosmic-shell main .rounded-xl {
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.28s ease !important;
+  box-shadow:
+    0 18px 40px -14px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+}
+
+.tenantos-cosmic-shell main .rounded-2xl:hover,
+.tenantos-cosmic-shell main .rounded-xl:hover {
+  transform: translateY(-4px) rotateX(1.2deg);
+  border-color: rgba(167, 139, 250, 0.55) !important;
+  box-shadow:
+    0 26px 55px -12px rgba(0, 0, 0, 0.78),
+    0 0 28px rgba(139, 92, 246, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Glowing hover on primary buttons */
+.tenantos-cosmic-shell button:not(:disabled) {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.tenantos-cosmic-shell button:not(:disabled):hover {
+  filter: brightness(1.08);
+}
+
+/* Floating pulse for Go Premium card in sidebar */
+@keyframes cosmicFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-3px); }
+}
+
+.tenantos-cosmic-shell aside a[href="/subscription"] {
+  box-shadow: 0 0 20px rgba(34, 211, 238, 0.25);
+}
+
+.tenantos-cosmic-shell aside > div:has(a[href="/subscription"]) {
+  animation: cosmicFloat 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tenantos-cosmic-shell,
+  .tenantos-cosmic-shell aside > div:has(a[href="/subscription"]) {
+    animation: none !important;
+  }
+}

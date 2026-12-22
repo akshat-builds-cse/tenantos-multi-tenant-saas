@@ -1,3 +1,21 @@
+import BillingIntelligencePanel from "./BillingIntelligencePanel";
+import EventReplayPanel from "./EventReplayPanel";
+import ProjectCostEstimatorPanel from "./ProjectCostEstimatorPanel";
+import UsageEventHistoryPanel from "./UsageEventHistoryPanel";
+import ApiPlaygroundPanel from "./ApiPlaygroundPanel";
+import SandboxSimulatorPanel from "./SandboxSimulatorPanel";
+import BillingReconciliationPanel from "./BillingReconciliationPanel";
+import Phase3IntelligencePanel from "./Phase3IntelligencePanel";
+import SystemHealthMonitor from "./SystemHealthMonitor";
+import WhiteLabelPanel from "./WhiteLabelPanel";
+import WorkflowAutomationPanel from "./WorkflowAutomationPanel";
+import ChurnPredictionPanel from "./ChurnPredictionPanel";
+import SmartUsageMonitor from "./SmartUsageMonitor";
+import AiBillingAssistant from "./AiBillingAssistant";
+import NotificationCenterPanel from "./NotificationCenterPanel";
+import SecurityDashboardWidgets from "./SecurityDashboardWidgets";
+import AdvancedBillingTools from "./AdvancedBillingTools";
+import IntegrationHub from "./IntegrationHub";
 import InvoicePreviewModal from "./InvoicePreviewModal";
 import React, { useMemo, useState } from "react";
 
@@ -82,7 +100,7 @@ export default function BillingDashboardOverview({ invoices = DEFAULT_INVOICES, 
   ];
 
   return (
-    <div className="space-y-6 text-slate-100">
+    <div className="space-y-6 text-slate-100 bg-[#0b0f19] rounded-2xl p-6 border border-slate-800 shadow-2xl">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((k) => (
           <div key={k.label} className="rounded-xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-md">
@@ -162,6 +180,10 @@ export default function BillingDashboardOverview({ invoices = DEFAULT_INVOICES, 
           </tbody>
         </table>
       </div>
+      <NotificationCenterPanel />
+      <SecurityDashboardWidgets />
+      <AdvancedBillingTools />
+      <IntegrationHub />
       <InvoicePreviewModal invoice={selectedInvoice} onClose={() => setSelectedInvoice(null)} />
     </div>
   );

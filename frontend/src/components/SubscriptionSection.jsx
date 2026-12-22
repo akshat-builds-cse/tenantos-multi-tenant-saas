@@ -35,7 +35,8 @@ export default function SubscriptionSection({ billing, usageCount = 0, onSubscri
   const discount = coupon.trim().toUpperCase() === "TENANT20" && baseDue > 0;
   const finalDue = discount ? Math.round(baseDue * 0.8) : baseDue;
 
-  const openCheckout = (p) => { setPayError(""); setCheckoutPlan(p); };
+  const openCheckout = (p) => {
+    if (sessionStorage.getItem("tenantos_authed") !== "true") { window.location.href = "/login"; return; } window.location.href = "/checkout"; };
 
   const handlePay = async () => {
     if (!checkoutPlan) return;

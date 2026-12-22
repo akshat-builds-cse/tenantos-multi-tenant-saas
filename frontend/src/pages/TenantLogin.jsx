@@ -1,3 +1,4 @@
+import logoImg from "../assets/logo.jpeg";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -32,6 +33,7 @@ export default function TenantLogin() {
       "tenantos_session",
       JSON.stringify({ tenantId, role, email: email.trim() })
     );
+    sessionStorage.setItem("tenantos_authed", "true");
     navigate("/subscription");
   }
 
@@ -39,7 +41,7 @@ export default function TenantLogin() {
     <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "radial-gradient(circle at 20% 15%, rgba(79,70,229,0.22), transparent 40%), #0b1120", padding: 20 }}>
       <form onSubmit={handleSubmit} style={{ width: "100%", maxWidth: 420, background: "#fff", color: "#0f172a", borderRadius: 16, padding: 28, boxShadow: "0 20px 50px rgba(0,0,0,0.4)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: "#4f46e5", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>T</div>
+          <img src={logoImg} alt="TenantOS" style={{ width: 38, height: 38, borderRadius: 10, objectFit: "cover" }} />
           <div>
             <div style={{ fontWeight: 800, fontSize: 16 }}>TenantOS</div>
             <div style={{ fontSize: 12, color: "#64748b" }}>{tenantId}.tenantos.app</div>
