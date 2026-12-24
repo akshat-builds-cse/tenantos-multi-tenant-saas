@@ -22,3 +22,4 @@ We use the Adapter Pattern for Stripe with Dual-Mode support:
 ## 5. Where is the project deployed?
 - Frontend: Vercel (main branch) - https://tenantos-multi-tenant-saas.vercel.app
 - Backend & Swagger Docs: Render (akshat branch) - https://tenantos-multi-tenant-saas.onrender.com/api/docs-ui
+- Mid Review Demo Post: https://lnkd.in/p/g3uk4az8
