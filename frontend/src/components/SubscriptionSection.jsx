@@ -27,6 +27,21 @@ const PLANS = [
 ];
 
 export default function SubscriptionSection({ billing, usageCount = 0, onSubscribe, onCancel, loading, readOnly = false }) {
+  const [livePlans, setLivePlans] = useState(PLANS);
+  useEffect(() => {
+    let mounted = true;
+    fetch(`${API_BASE}/api/public/plans`)
+      .then((r) => r.json())
+      .then((j) => {
+        const list = j?.data?.plans;
+        if (mounted && Array.isArray(list) && list.length > 0) {
+          setLivePlans(list.map(mapConfiguredPlan));
+        }
+      })
+      .catch(() => {});
+    return () => { mounted = false; };
+  }, []);
+
   const currentPlan = billing?.plan || "free";
   const currentCycle = billing?.billingCycle || "monthly";
   const [cycle, setCycle] = useState(currentCycle);
