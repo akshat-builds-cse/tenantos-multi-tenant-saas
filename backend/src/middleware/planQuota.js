@@ -1,4 +1,4 @@
-import { listActivePlans } from "../modules/billing/plans.js";
+import { listConfiguredActivePlans as listActivePlans } from "../modules/billing/planConfigStore.js";
 
 export const enforceProjectQuota = ({ countProjects, getTenantPlan }) => {
   return async (req, res, next) => {

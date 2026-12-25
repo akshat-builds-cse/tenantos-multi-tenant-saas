@@ -5,7 +5,7 @@ import {
   cancelSubscription,
   processStripeWebhook,
 } from "./service.js";
-import { listActivePlans } from "./plans.js";
+import { listConfiguredActivePlans as listActivePlans } from "./planConfigStore.js";
 
 export function createBillingController(deps = {}) {
   return {

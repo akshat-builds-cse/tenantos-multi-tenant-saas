@@ -1,4 +1,24 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+
+const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:5000";
+function mapConfiguredPlan(p) {
+  const monthlyUsd = Number(p.monthlyPriceUsd ?? p.monthlyUsd ?? 0);
+  const disc = Number(p.annualDiscountPct ?? 20);
+  const annualMonthlyUsd = Math.round(monthlyUsd * (1 - disc / 100));
+  const calls = Number(p.apiCallLimit ?? 1000).toLocaleString();
+  const proj = Number(p.maxProjects ?? 5);
+  return {
+    id: p.id || p.key,
+    name: p.name,
+    tagline: p.tagline || "",
+    popular: Boolean(p.popular),
+    monthlyUsd,
+    annualMonthlyUsd,
+    annualTotalUsd: annualMonthlyUsd * 12,
+    requests: p.requests || `${calls} calls/mo • Max ${proj} projects`,
+    features: Array.isArray(p.features) ? p.features : [],
+  };
+}
 
 const PLANS = [
   { id: "free", name: "Starter Free", tagline: "Evaluation & small sandboxes", monthlyUsd: 0, annualMonthlyUsd: 0, annualTotalUsd: 0, requests: "1,000 calls/mo • Max 5 projects", features: ["Up to 3 members", "Isolated tenant DB", "Kanban workspace"] },
@@ -98,7 +118,7 @@ export default function SubscriptionSection({ billing, usageCount = 0, onSubscri
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 18 }}>
-        {PLANS.map((p) => {
+        {livePlans.map((p) => {
           const isCurrent = currentPlan === p.id && currentCycle === cycle;
           return (
             <div key={p.id} style={{ padding: 22, borderRadius: 16, border: p.popular ? "2px solid #4f46e5" : "1px solid #e2e8f0", background: "#fff", color: "#0f172a", boxShadow: p.popular ? "0 18px 40px rgba(79,70,229,0.2)" : "0 6px 20px rgba(15,23,42,0.06)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
