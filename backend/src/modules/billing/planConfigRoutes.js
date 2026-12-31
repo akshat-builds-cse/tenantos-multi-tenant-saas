@@ -1,15 +1,16 @@
 import crypto from "crypto";
 import express from "express";
 import {
+  ensurePlansHydrated,
   listAllConfiguredPlans,
   createConfiguredPlan,
   updateConfiguredPlan,
   deleteConfiguredPlan,
   resetConfiguredPlans,
+  recordPlanAuditChange,
+  getPlanChangeLog,
+  getPlanStorageMode,
 } from "./planConfigStore.js";
-
-const CHANGE_LOG = [];
-const MAX_LOGS = 25;
 
 function getExpectedDevKey() {
   return process.env.DEV_ADMIN_KEY || "tenantos-dev-2026";
@@ -34,30 +35,20 @@ function requireDevKey(req, res, next) {
   return next();
 }
 
-function recordChange(devName, action, planId, detail) {
-  CHANGE_LOG.unshift({
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    at: new Date().toISOString(),
-    devName,
-    action,
-    planId,
-    detail,
-  });
-  if (CHANGE_LOG.length > MAX_LOGS) CHANGE_LOG.length = MAX_LOGS;
-}
-
 export function createPlanConfigRouter() {
   const router = express.Router();
 
-  router.post("/verify", requireDevKey, (req, res) => {
+  router.post("/verify", requireDevKey, async (req, res) => {
+    await ensurePlansHydrated();
     return res.json({
       success: true,
-      data: { verified: true, devName: req.devName },
+      data: { verified: true, devName: req.devName, storage: getPlanStorageMode() },
       message: "Developer access verified",
     });
   });
 
-  router.get("/", requireDevKey, (_req, res) => {
+  router.get("/", requireDevKey, async (_req, res) => {
+    await ensurePlansHydrated();
     const plans = listAllConfiguredPlans();
     const activeCount = plans.filter((p) => p.active !== false).length;
     const paidPlans = plans.filter((p) => p.monthlyPriceUsd > 0);
@@ -68,7 +59,8 @@ export function createPlanConfigRouter() {
       success: true,
       data: {
         plans,
-        changeLog: CHANGE_LOG,
+        changeLog: getPlanChangeLog(),
+        storage: getPlanStorageMode(),
         summary: {
           totalPlans: plans.length,
           activePlans: activeCount,
@@ -80,40 +72,44 @@ export function createPlanConfigRouter() {
     });
   });
 
-  router.post("/", requireDevKey, (req, res) => {
+  router.post("/", requireDevKey, async (req, res) => {
     try {
+      await ensurePlansHydrated();
       const plan = createConfiguredPlan(req.body || {});
-      recordChange(req.devName, "CREATED", plan.id, `$${plan.monthlyPriceUsd}/mo • ${plan.apiCallLimit.toLocaleString()} calls`);
-      return res.status(201).json({ success: true, data: { plan, changeLog: CHANGE_LOG }, message: "Plan created" });
+      await recordPlanAuditChange(req.devName, "CREATED", plan.id, `$${plan.monthlyPriceUsd}/mo • ${plan.apiCallLimit.toLocaleString()} calls`);
+      return res.status(201).json({ success: true, data: { plan, changeLog: getPlanChangeLog(), storage: getPlanStorageMode() }, message: "Plan created" });
     } catch (err) {
       return res.status(400).json({ success: false, error: { code: "INVALID_PLAN", message: err.message } });
     }
   });
 
-  router.patch("/:id", requireDevKey, (req, res) => {
+  router.patch("/:id", requireDevKey, async (req, res) => {
     try {
+      await ensurePlansHydrated();
       const plan = updateConfiguredPlan(req.params.id, req.body || {});
-      recordChange(req.devName, "UPDATED", plan.id, `$${plan.monthlyPriceUsd}/mo • ${plan.active ? "Active" : "Hidden"}`);
-      return res.json({ success: true, data: { plan, changeLog: CHANGE_LOG }, message: "Plan updated" });
+      await recordPlanAuditChange(req.devName, "UPDATED", plan.id, `$${plan.monthlyPriceUsd}/mo • ${plan.active ? "Active" : "Hidden"}`);
+      return res.json({ success: true, data: { plan, changeLog: getPlanChangeLog(), storage: getPlanStorageMode() }, message: "Plan updated" });
     } catch (err) {
       return res.status(400).json({ success: false, error: { code: "UPDATE_FAILED", message: err.message } });
     }
   });
 
-  router.delete("/:id", requireDevKey, (req, res) => {
+  router.delete("/:id", requireDevKey, async (req, res) => {
     try {
+      await ensurePlansHydrated();
       const result = deleteConfiguredPlan(req.params.id);
-      recordChange(req.devName, "DELETED", result.deletedId, "Removed custom plan");
-      return res.json({ success: true, data: { ...result, changeLog: CHANGE_LOG }, message: "Plan deleted" });
+      await recordPlanAuditChange(req.devName, "DELETED", result.deletedId, "Removed custom plan");
+      return res.json({ success: true, data: { ...result, changeLog: getPlanChangeLog(), storage: getPlanStorageMode() }, message: "Plan deleted" });
     } catch (err) {
       return res.status(400).json({ success: false, error: { code: "DELETE_FAILED", message: err.message } });
     }
   });
 
-  router.post("/reset", requireDevKey, (req, res) => {
+  router.post("/reset", requireDevKey, async (req, res) => {
+    await ensurePlansHydrated();
     const plans = resetConfiguredPlans();
-    recordChange(req.devName, "RESET", "all", "Restored default Starter / Pro / Enterprise plans");
-    return res.json({ success: true, data: { plans, changeLog: CHANGE_LOG }, message: "Plans reset to defaults" });
+    await recordPlanAuditChange(req.devName, "RESET", "all", "Restored default Starter / Pro / Enterprise plans");
+    return res.json({ success: true, data: { plans, changeLog: getPlanChangeLog(), storage: getPlanStorageMode() }, message: "Plans reset to defaults" });
   });
 
   return router;
